@@ -23,8 +23,11 @@ export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
     storage: localStorage,
     autoRefreshToken: true,
     persistSession: true,
-    // No URL-based session detection on native (that's a web-only concern).
+    // No URL-based session detection on native (that's a web-only concern);
+    // email links (password reset / confirmation) are handled via deep links.
     detectSessionInUrl: false,
+    // PKCE: email links carry a `?code=` we exchange via exchangeCodeForSession.
+    flowType: 'pkce',
   },
 });
 

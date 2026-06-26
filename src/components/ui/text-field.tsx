@@ -1,6 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { forwardRef, useState } from 'react';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type TextInputProps,
+} from 'react-native';
 
 import { Brand } from '@/constants/theme';
 
@@ -8,12 +15,17 @@ type Props = TextInputProps & {
   label: string;
   /** Renders a show/hide eye toggle and masks input by default. */
   password?: boolean;
+  /** Inline validation error — red border + message below the field. */
+  error?: string;
   /** Renders an info (i) button next to the label, e.g. for requirements. */
   onInfoPress?: () => void;
   infoActive?: boolean;
 };
 
-export function TextField({ label, password, onInfoPress, infoActive, ...rest }: Props) {
+export const TextField = forwardRef<TextInput, Props>(function TextField(
+  { label, password, error, onInfoPress, infoActive, ...rest },
+  ref,
+) {
   const [hidden, setHidden] = useState(true);
 
   return (
@@ -31,8 +43,9 @@ export function TextField({ label, password, onInfoPress, infoActive, ...rest }:
         ) : null}
       </View>
 
-      <View style={styles.field}>
+      <View style={[styles.field, error ? styles.fieldError : null]}>
         <TextInput
+          ref={ref}
           style={styles.input}
           placeholderTextColor={Brand.placeholder}
           secureTextEntry={password ? hidden : false}
@@ -51,9 +64,11 @@ export function TextField({ label, password, onInfoPress, infoActive, ...rest }:
           </Pressable>
         ) : null}
       </View>
+
+      {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   container: { gap: 8 },
@@ -65,13 +80,12 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: Brand.inputFill,
     borderRadius: Brand.radius.input,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
     paddingHorizontal: 16,
     minHeight: 56,
   },
-  input: {
-    flex: 1,
-    fontSize: 16,
-    color: Brand.textPrimary,
-    paddingVertical: 16,
-  },
+  fieldError: { borderColor: Brand.danger, backgroundColor: '#FEF3F2' },
+  input: { flex: 1, fontSize: 16, color: Brand.textPrimary, paddingVertical: 16 },
+  error: { fontSize: 13, color: Brand.danger, marginLeft: 4 },
 });

@@ -1,6 +1,8 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -14,26 +16,38 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthTabs } from '@/components/ui/auth-tabs';
 import { BrandHeader } from '@/components/ui/brand-header';
 import { Card } from '@/components/ui/card';
+import { ErrorBanner } from '@/components/ui/error-banner';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { TextField } from '@/components/ui/text-field';
 import { Brand } from '@/constants/theme';
+import { mapAuthError } from '@/features/auth/errors';
+import { signInSchema, type SignInInput } from '@/features/auth/schemas';
 import { supabase } from '@/lib/supabase/client';
 
 export default function SignInScreen() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  async function signIn() {
-    setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    setLoading(false);
-    if (error) Alert.alert('Sign in failed', error.message);
+  const { control, handleSubmit } = useForm<SignInInput>({
+    resolver: zodResolver(signInSchema),
+    mode: 'onBlur',
+    defaultValues: { email: '', password: '' },
+  });
+
+  async function onValid(values: SignInInput) {
+    setFormError(null);
+    setSubmitting(true);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: values.email,
+      password: values.password,
+    });
+    setSubmitting(false);
+    if (error) {
+      setFormError(mapAuthError(error));
+      return;
+    }
     // On success, onAuthStateChange updates the session and the root layout redirects.
-  }
-
-  function forgotPassword() {
-    Alert.alert('Reset password', 'Password reset is coming soon.');
   }
 
   return (
@@ -54,32 +68,57 @@ export default function SignInScreen() {
 
           <Card style={styles.card}>
             <AuthTabs active="sign-in" />
+            {formError ? <ErrorBanner message={formError} /> : null}
 
-            <TextField
-              label="Email"
-              placeholder="you@example.com"
-              autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              textContentType="emailAddress"
-              value={email}
-              onChangeText={setEmail}
-            />
-            <TextField
-              label="Password"
-              placeholder="Your password"
-              password
-              autoCapitalize="none"
-              textContentType="password"
-              value={password}
-              onChangeText={setPassword}
+            <Controller
+              control={control}
+              name="email"
+              render={({ field, fieldState }) => (
+                <TextField
+                  label="Email"
+                  placeholder="you@example.com"
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  keyboardType="email-address"
+                  textContentType="emailAddress"
+                  value={field.value}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                  error={fieldState.error?.message}
+                />
+              )}
             />
 
-            <Pressable onPress={forgotPassword} style={styles.forgotWrap} hitSlop={6}>
+            <Controller
+              control={control}
+              name="password"
+              render={({ field, fieldState }) => (
+                <TextField
+                  label="Password"
+                  placeholder="Your password"
+                  password
+                  autoCapitalize="none"
+                  textContentType="password"
+                  value={field.value}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                  error={fieldState.error?.message}
+                />
+              )}
+            />
+
+            <Pressable
+              onPress={() => router.push('/forgot-password')}
+              style={styles.forgotWrap}
+              hitSlop={6}>
               <Text style={styles.forgot}>Forgot Password?</Text>
             </Pressable>
 
-            <GradientButton label="Sign in" onPress={signIn} loading={loading} />
+            <GradientButton
+              label="Sign in"
+              loading={submitting}
+              onPress={handleSubmit(onValid)}
+            />
           </Card>
 
           <Text style={styles.footer}>
