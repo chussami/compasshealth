@@ -1,5 +1,14 @@
-import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Screen } from '@/components/ui/screen';
 
 export default function LogFoodScreen() {
-  return <ScreenPlaceholder title="Log food" />;
+  return (
+    <Screen edges={['bottom']}>
+      <EmptyState
+        icon="construct-outline"
+        title="Coming soon"
+        body="The food log will live here."
+      />
+    </Screen>
+  );
 }
