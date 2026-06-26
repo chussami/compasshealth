@@ -1,12 +1,8 @@
-// Installs a localStorage-compatible store backed by expo-sqlite (used by
-// supabase-js for session persistence on native). Must be imported before
-// createClient. See https://docs.expo.dev/guides/using-supabase/
-import 'expo-sqlite/localStorage/install';
-
 import { createClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
 import type { Database } from './database.types';
+import { secureStorageAdapter } from './secure-storage';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
@@ -20,7 +16,9 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
   auth: {
-    storage: localStorage,
+    // Encrypted-at-rest (Keychain/Keystore) session storage, chunked to handle
+    // sessions over SecureStore's ~2KB per-value limit.
+    storage: secureStorageAdapter,
     autoRefreshToken: true,
     persistSession: true,
     // No URL-based session detection on native (that's a web-only concern);
