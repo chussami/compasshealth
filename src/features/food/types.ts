@@ -1,0 +1,2 @@
+// Food domain types.
+export {};

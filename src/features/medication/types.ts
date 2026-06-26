@@ -1,0 +1,2 @@
+// Medication domain types.
+export {};

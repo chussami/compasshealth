@@ -1,0 +1,2 @@
+// Stress domain types.
+export {};

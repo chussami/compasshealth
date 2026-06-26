@@ -1,0 +1,2 @@
+// Symptoms domain types.
+export {};
