@@ -1,8 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Brand } from '@/constants/theme';
+import { CompassMark } from './compass-mark';
 
 /** Centred logo mark + "Compass Health" wordmark. */
 export function BrandHeader() {
@@ -13,7 +13,7 @@ export function BrandHeader() {
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.logo}>
-        <Ionicons name="compass" size={36} color="#fff" />
+        <CompassMark size={40} color="#fff" centerColor={Brand.primary} />
       </LinearGradient>
       <Text style={styles.wordmark}>Compass Health</Text>
     </View>
