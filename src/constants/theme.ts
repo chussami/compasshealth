@@ -27,6 +27,27 @@ export const Colors = {
   },
 };
 
+/**
+ * Compass Health design-system tokens. These are intentionally fixed (not
+ * light/dark dependent) so the branded auth/onboarding surfaces stay on-brand.
+ */
+export const Brand = {
+  primary: '#4BB8F0',
+  primaryDark: '#3AA6E0',
+  /** Subtle lighter-blue → primary gradient for primary buttons / logo. */
+  gradient: ['#6FCBF3', '#4BB8F0'] as const,
+  background: '#F5F8FB',
+  card: '#FFFFFF',
+  textPrimary: '#1A1A2E',
+  textSecondary: '#6B7280',
+  inputFill: '#F2F4F7',
+  segmentTrack: '#EDF1F5',
+  border: '#E5E9EF',
+  danger: '#E5484D',
+  placeholder: '#9AA4B2',
+  radius: { card: 24, input: 16, pill: 999, logo: 20 },
+} as const;
+
 export const Fonts = Platform.select({
   ios: {
     /** iOS `UIFontDescriptorSystemDesignDefault` */
